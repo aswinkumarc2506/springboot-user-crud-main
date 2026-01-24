@@ -35,11 +35,15 @@ public class UserServiceImplV1 {
     }
 
     // DELETE
-    public void deleteUserById(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new RuntimeException("User not found with id " + id);
-        }
+    public User deleteUserById(Long id) {
+        User user = getUserById(id);
         userRepository.deleteById(id);
+        return user;
+    }
+
+    // DELETE ALL
+    public void deleteAllUsers() {
+        userRepository.deleteAll();
     }
 
     // PUT
