@@ -35,11 +35,36 @@ public class UserControllerV1 {
     // POST
     @PostMapping
     public ResponseEntity<?> saveUser(@RequestBody User user) {
+        // Check if name is empty or null
+        if (user.getName() == null || user.getName().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid name: name cannot be empty");
+        }
+        // Check if email is empty or null
+        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email cannot be empty");
+        }
         // Check if email contains spaces
         if (user.getEmail().contains(" ")) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("Invalid email: spaces are not allowed");
+        }
+        // Check if email has proper structure (contains @ and domain with .)
+        if (!user.getEmail().contains("@") || !user.getEmail().contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have proper structure like name@domain.com");
+        }
+        // Check if email has valid domain extension
+        String[] emailParts = user.getEmail().split("@");
+        if (emailParts.length != 2 || !emailParts[1].contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have valid domain like @gmail.com");
         }
         return new ResponseEntity<>(userService.saveUser(user), HttpStatus.CREATED);
     }
@@ -48,11 +73,36 @@ public class UserControllerV1 {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateUser(@PathVariable Long id,
                                         @RequestBody User user) {
+        // Check if name is empty or null
+        if (user.getName() == null || user.getName().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid name: name cannot be empty");
+        }
+        // Check if email is empty or null
+        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email cannot be empty");
+        }
         // Check if email contains spaces
         if (user.getEmail().contains(" ")) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("Invalid email: spaces are not allowed");
+        }
+        // Check if email has proper structure (contains @ and domain with .)
+        if (!user.getEmail().contains("@") || !user.getEmail().contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have proper structure like name@domain.com");
+        }
+        // Check if email has valid domain extension
+        String[] emailParts = user.getEmail().split("@");
+        if (emailParts.length != 2 || !emailParts[1].contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have valid domain like @gmail.com");
         }
         return ResponseEntity.ok(userService.updateUser(id, user));
     }
@@ -61,19 +111,61 @@ public class UserControllerV1 {
     @PatchMapping("/{id}/email")
     public ResponseEntity<?> updateEmail(@PathVariable Long id,
                                          @RequestBody User user) {
+        // Check if email is empty or null
+        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email cannot be empty");
+        }
         // Check if email contains spaces
         if (user.getEmail().contains(" ")) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("Invalid email: spaces are not allowed");
         }
+        // Check if email has proper structure (contains @ and domain with .)
+        if (!user.getEmail().contains("@") || !user.getEmail().contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have proper structure like name@domain.com");
+        }
+        // Check if email has valid domain extension
+        String[] emailParts = user.getEmail().split("@");
+        if (emailParts.length != 2 || !emailParts[1].contains(".")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid email: email must have valid domain like @gmail.com");
+        }
         return ResponseEntity.ok(userService.updateEmail(id, user.getEmail()));
+    }
+
+    // PATCH - UPDATE NAME
+    @PatchMapping("/{id}/name")
+    public ResponseEntity<?> updateName(@PathVariable Long id,
+                                        @RequestBody User user) {
+        // Check if name is empty or null
+        if (user.getName() == null || user.getName().trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid name: name cannot be empty");
+        }
+        User existingUser = userService.getUserById(id);
+        existingUser.setName(user.getName());
+        return ResponseEntity.ok(userService.updateUser(id, existingUser));
     }
 
     // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        userService.deleteUserById(id);
-        return ResponseEntity.ok("User deleted successfully with id " + id);
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        User deletedUser = userService.deleteUserById(id);
+        String message = "User ID: " + deletedUser.getId() + ", Name: " + deletedUser.getName() + ", Email: " + deletedUser.getEmail() + " deleted successfully";
+        return ResponseEntity.ok(message);
+    }
+
+    // DELETE ALL
+    @DeleteMapping
+    public ResponseEntity<String> deleteAllUsers() {
+        userService.deleteAllUsers();
+        return ResponseEntity.ok("All users deleted successfully");
     }
 }
